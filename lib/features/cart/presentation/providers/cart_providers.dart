@@ -8,6 +8,7 @@ import '../../../../core/storage/storage_service.dart';
 import '../../../catalog/domain/models/product.dart';
 import '../../../catalog/presentation/providers/catalog_providers.dart';
 import '../../domain/models/cart_line.dart';
+import '../../domain/models/cart_summary.dart';
 
 /// Shopping cart state persisted on the device.
 ///
@@ -128,10 +129,34 @@ final cartControllerProvider = NotifierProvider<CartController, List<CartLine>>(
 );
 
 /// Total units in the cart, shown on the header badge.
+///
+/// Uses the persisted lines so badges update instantly, unless the resolved
+/// entries describe exactly the same lines (same products, same quantities),
+/// in which case their units are used. That keeps the badge in step after
+/// stale lines that no longer exist in the catalog are pruned.
 final cartItemCountProvider = Provider<int>((Ref ref) {
-  return ref
-      .watch(cartControllerProvider)
-      .fold<int>(0, (int total, CartLine line) => total + line.quantity);
+  final List<CartLine> lines = ref.watch(cartControllerProvider);
+  final List<CartEntry>? entries = ref.watch(cartEntriesProvider).value;
+  if (entries != null && entries.length == lines.length) {
+    bool matches = true;
+    for (int i = 0; i < lines.length; i++) {
+      if (entries[i].product.id != lines[i].productId ||
+          entries[i].quantity != lines[i].quantity) {
+        matches = false;
+        break;
+      }
+    }
+    if (matches) {
+      return entries.fold<int>(
+        0,
+        (int total, CartEntry e) => total + e.quantity,
+      );
+    }
+  }
+  return lines.fold<int>(
+    0,
+    (int total, CartLine line) => total + line.quantity,
+  );
 });
 
 /// A cart line resolved against the live catalog.
@@ -168,6 +193,24 @@ final cartEntriesProvider = FutureProvider<List<CartEntry>>((Ref ref) async {
   final Map<String, Product> byId = <String, Product>{
     for (final Product product in products) product.id: product,
   };
+  if (result.isSuccess) {
+    // Drop stored lines whose product is no longer in the catalog so the
+    // badge, storage and page never disagree about what is in the cart.
+    final List<String> staleIds = <String>[
+      for (final CartLine line in lines)
+        if (!byId.containsKey(line.productId)) line.productId,
+    ];
+    if (staleIds.isNotEmpty) {
+      final CartController controller = ref.read(
+        cartControllerProvider.notifier,
+      );
+      scheduleMicrotask(() {
+        for (final String id in staleIds) {
+          controller.remove(id);
+        }
+      });
+    }
+  }
   return <CartEntry>[
     for (final CartLine line in lines)
       if (byId[line.productId] != null)
@@ -182,5 +225,31 @@ final cartSubtotalProvider = Provider<double>((Ref ref) {
   return entries.fold<double>(
     0,
     (double sum, CartEntry e) => sum + e.lineTotal,
+  );
+});
+
+/// Order totals, savings and delivery progress derived from the cart lines.
+final cartSummaryProvider = Provider<CartSummary>((Ref ref) {
+  final List<CartEntry> entries =
+      ref.watch(cartEntriesProvider).value ?? const <CartEntry>[];
+  if (entries.isEmpty) return CartSummary.empty;
+
+  int itemCount = 0;
+  double subtotal = 0;
+  double savings = 0;
+  for (final CartEntry entry in entries) {
+    itemCount += entry.quantity;
+    subtotal += entry.lineTotal;
+    savings += entry.product.savings * entry.quantity;
+  }
+  final double shipping = subtotal >= CartSummary.freeShippingThreshold
+      ? 0
+      : CartSummary.standardShipping;
+  return CartSummary(
+    itemCount: itemCount,
+    lineCount: entries.length,
+    subtotal: subtotal,
+    savings: savings,
+    shipping: shipping,
   );
 });

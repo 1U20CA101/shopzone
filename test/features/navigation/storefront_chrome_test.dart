@@ -93,7 +93,8 @@ void main() {
       await tester.tap(_inHeader(find.text('Cart')));
       await tester.pumpAndSettle();
       expect(router.routeInformationProvider.value.uri.path, AppRoutes.cart);
-      expect(find.text('SECTION PREVIEW · PHASE 5'), findsOneWidget);
+      expect(find.text('Shopping Cart'), findsOneWidget);
+      expect(find.text('Your ShopZone cart is empty'), findsOneWidget);
 
       // The logo returns to the storefront home.
       await tester.tap(_inHeader(find.byTooltip('ShopZone home')));

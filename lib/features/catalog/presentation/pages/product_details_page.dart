@@ -16,6 +16,7 @@ import '../../../../core/widgets/shopzone_button.dart';
 import '../../../../shared/widgets/content_container.dart';
 import '../../../../shared/widgets/error_state.dart';
 import '../../../../shared/widgets/price_tag.dart';
+import '../../../../shared/widgets/quantity_stepper.dart';
 import '../../../../shared/widgets/rating_stars.dart';
 import '../../../../shared/widgets/section_header.dart';
 import '../../../cart/presentation/cart_actions.dart';
@@ -568,7 +569,7 @@ class _ProductInfo extends ConsumerWidget {
                 ),
               ),
               const SizedBox(width: AppSpacing.md),
-              _QuantityStepper(
+              QuantityStepper(
                 value: quantity,
                 min: 1,
                 max: maxQuantity,
@@ -727,65 +728,6 @@ class _StockStatus extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _QuantityStepper extends StatelessWidget {
-  const _QuantityStepper({
-    required this.value,
-    required this.min,
-    required this.max,
-    required this.onChanged,
-  });
-
-  final int value;
-  final int min;
-  final int max;
-  final ValueChanged<int> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: 40,
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: AppRadius.mdAll,
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          IconButton(
-            tooltip: 'Decrease quantity',
-            onPressed: value > min ? () => onChanged(value - 1) : null,
-            icon: const Icon(Icons.remove_rounded, size: 18),
-            constraints: const BoxConstraints.tightFor(width: 40, height: 40),
-            padding: EdgeInsets.zero,
-            visualDensity: VisualDensity.compact,
-          ),
-          Container(
-            constraints: const BoxConstraints(minWidth: 34),
-            alignment: Alignment.center,
-            child: Text(
-              '$value',
-              style: AppTypography.inter(
-                fontSize: 14.5,
-                fontWeight: FontWeight.w700,
-                height: 1.2,
-              ),
-            ),
-          ),
-          IconButton(
-            tooltip: 'Increase quantity',
-            onPressed: value < max ? () => onChanged(value + 1) : null,
-            icon: const Icon(Icons.add_rounded, size: 18),
-            constraints: const BoxConstraints.tightFor(width: 40, height: 40),
-            padding: EdgeInsets.zero,
-            visualDensity: VisualDensity.compact,
-          ),
-        ],
-      ),
     );
   }
 }

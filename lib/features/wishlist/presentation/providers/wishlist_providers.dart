@@ -83,5 +83,26 @@ final wishlistProductsProvider = FutureProvider<List<Product>>((Ref ref) async {
   final Result<List<Product>> result = await ref
       .watch(catalogRepositoryProvider)
       .getProductsByIds(ids);
-  return result.dataOrNull ?? const <Product>[];
+  final List<Product> products = result.dataOrNull ?? const <Product>[];
+  if (result.isSuccess) {
+    // Forget saved ids that no longer exist in the catalog so the wishlist
+    // count always matches the products shown on the page.
+    final Set<String> known = <String>{
+      for (final Product product in products) product.id,
+    };
+    final List<String> missingIds = ids
+        .where((String id) => !known.contains(id))
+        .toList(growable: false);
+    if (missingIds.isNotEmpty) {
+      final WishlistController controller = ref.read(
+        wishlistControllerProvider.notifier,
+      );
+      scheduleMicrotask(() {
+        for (final String id in missingIds) {
+          controller.remove(id);
+        }
+      });
+    }
+  }
+  return products;
 });

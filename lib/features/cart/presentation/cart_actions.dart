@@ -65,3 +65,31 @@ bool addProductToCart({
   }
   return true;
 }
+
+/// Removes [entry] from the cart with a SnackBar that can restore it.
+///
+/// The undo action re-adds the same quantity, respecting the product's order
+/// limit, so accidental deletions are always recoverable.
+void removeCartItem({
+  required WidgetRef ref,
+  required BuildContext context,
+  required CartEntry entry,
+  bool announce = true,
+}) {
+  final Product product = entry.product;
+  final int quantity = entry.quantity;
+  final CartController controller = ref.read(cartControllerProvider.notifier);
+  controller.remove(product.id);
+  if (!announce) return;
+
+  showAppSnackBar(
+    context,
+    'Removed from cart',
+    actionLabel: 'Undo',
+    onAction: () => controller.add(
+      product.id,
+      quantity: quantity,
+      maxQuantity: product.maxOrderQuantity,
+    ),
+  );
+}

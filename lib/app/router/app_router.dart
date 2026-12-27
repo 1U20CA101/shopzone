@@ -3,12 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../features/cart/presentation/pages/cart_page.dart';
 import '../../features/catalog/domain/models/product_query.dart';
 import '../../features/catalog/presentation/pages/categories_page.dart';
 import '../../features/catalog/presentation/pages/product_details_page.dart';
 import '../../features/catalog/presentation/pages/product_listing_page.dart';
 import '../../features/home/presentation/pages/home_page.dart';
 import '../../features/search/presentation/pages/search_results_page.dart';
+import '../../features/wishlist/presentation/pages/wishlist_page.dart';
 import 'app_routes.dart';
 import 'not_found_page.dart';
 import 'page_transitions.dart';
@@ -164,6 +166,26 @@ final appRouterProvider = Provider<GoRouter>((Ref ref) {
               icon: Icons.auto_awesome_outlined,
               baseQuery: ProductQuery(sort: ProductSort.newest),
             ),
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.cart,
+        name: RouteNames.cart,
+        pageBuilder: (BuildContext context, GoRouterState state) {
+          return AppPageTransitions.build(
+            state: state,
+            child: const CartPage(),
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.wishlist,
+        name: RouteNames.wishlist,
+        pageBuilder: (BuildContext context, GoRouterState state) {
+          return AppPageTransitions.build(
+            state: state,
+            child: const WishlistPage(),
           );
         },
       ),

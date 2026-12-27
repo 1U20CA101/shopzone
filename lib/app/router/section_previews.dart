@@ -48,35 +48,19 @@ class SectionPreviewSpec {
 /// not implemented yet.
 const List<SectionPreviewSpec> kSectionPreviews = <SectionPreviewSpec>[
   SectionPreviewSpec(
-    name: RouteNames.cart,
-    path: AppRoutes.cart,
-    title: 'Your Cart',
-    eyebrow: 'SECTION PREVIEW · PHASE 5',
-    phase: 'Phase 5',
-    icon: Icons.shopping_cart_outlined,
+    name: RouteNames.checkout,
+    path: AppRoutes.checkout,
+    title: 'Checkout',
+    eyebrow: 'SECTION PREVIEW · PHASE 7',
+    phase: 'Phase 7',
+    icon: Icons.lock_outline_rounded,
     description:
-        'Cart items, quantity controls, saved-for-later and order totals will '
-        'live here. The header cart badge is already wired to the cart count.',
+        'Secure checkout with delivery address, payment and order review '
+        'arrives in Phase 7. Your cart is already saved and ready for it.',
     highlights: <String>[
-      'Add, update and remove cart items',
-      'Order summary with delivery estimate',
-      'Saved for later, kept across visits',
-    ],
-  ),
-  SectionPreviewSpec(
-    name: RouteNames.wishlist,
-    path: AppRoutes.wishlist,
-    title: 'Your Wishlist',
-    eyebrow: 'SECTION PREVIEW · PHASE 5',
-    phase: 'Phase 5',
-    icon: Icons.favorite_border_rounded,
-    description:
-        'Tap the heart on any product to save it for later. The wishlist page '
-        'and its persistence arrive in Phase 5.',
-    highlights: <String>[
-      'Saved products with price and rating',
-      'Move items straight to the cart',
-      'Stored locally between visits',
+      'Delivery address and shipping options',
+      'Mock payment methods with validation',
+      'Order review and confirmation',
     ],
   ),
   SectionPreviewSpec(

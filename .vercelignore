@@ -1,0 +1,7 @@
+# Only the prebuilt Flutter web bundle and Vercel config are deployed.
+# Source, tests and build caches are not needed by the static deployment.
+/*
+!/vercel.json
+!/build
+/build/*
+!/build/web
