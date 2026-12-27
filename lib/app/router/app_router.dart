@@ -8,7 +8,7 @@ import '../../features/catalog/presentation/pages/categories_page.dart';
 import '../../features/catalog/presentation/pages/product_details_page.dart';
 import '../../features/catalog/presentation/pages/product_listing_page.dart';
 import '../../features/home/presentation/pages/home_page.dart';
-import '../../features/search/presentation/pages/search_preview_page.dart';
+import '../../features/search/presentation/pages/search_results_page.dart';
 import 'app_routes.dart';
 import 'not_found_page.dart';
 import 'page_transitions.dart';
@@ -46,7 +46,7 @@ final appRouterProvider = Provider<GoRouter>((Ref ref) {
         pageBuilder: (BuildContext context, GoRouterState state) {
           return AppPageTransitions.build(
             state: state,
-            child: SearchPreviewPage(
+            child: SearchResultsPage(
               query: state.uri.queryParameters['q'],
               categoryId: state.uri.queryParameters['category'],
             ),

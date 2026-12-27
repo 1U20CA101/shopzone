@@ -202,8 +202,11 @@ class _FooterBottomBar extends StatelessWidget {
                     color: const Color(0xFFB9C0C5),
                   ),
                 ),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 0,
+                  runSpacing: 2,
                   children: <Widget>[
                     FooterLinkButton(
                       label: 'Privacy Policy',
