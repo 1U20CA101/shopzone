@@ -6,7 +6,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shopzone/app/router/app_routes.dart';
 import 'package:shopzone/core/constants/storage_keys.dart';
-import 'package:shopzone/features/navigation/presentation/providers/navigation_providers.dart';
+import 'package:shopzone/features/cart/presentation/providers/cart_providers.dart';
+import 'package:shopzone/features/catalog/presentation/widgets/product_card.dart';
 import 'package:shopzone/features/navigation/presentation/widgets/category_drawer.dart';
 import 'package:shopzone/features/navigation/presentation/widgets/cart_action.dart';
 import 'package:shopzone/features/navigation/presentation/widgets/footer_sections.dart';
@@ -98,7 +99,7 @@ void main() {
       await tester.tap(_inHeader(find.byTooltip('ShopZone home')));
       await tester.pumpAndSettle();
       expect(router.routeInformationProvider.value.uri.path, AppRoutes.home);
-      expect(find.text('PHASE 2 OF 8 · NAVIGATION SHELL'), findsOneWidget);
+      expect(find.text('Shop by department'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
@@ -238,11 +239,11 @@ void main() {
         router.routeInformationProvider.value.uri.path,
         '/category/home-kitchen',
       );
-      expect(find.text('DEPARTMENT PREVIEW · PHASE 4'), findsOneWidget);
       expect(
-        find.textContaining('The Home & Kitchen listing arrives in Phase 4'),
+        find.textContaining('Shop Home & Kitchen at ShopZone'),
         findsOneWidget,
       );
+      expect(find.byType(ProductCard), findsWidgets);
       // The drawer closes after navigating; the department is mirrored in
       // the search bar's department picker.
       expect(_inDrawer(find.text('Shop by department')), findsNothing);
@@ -381,7 +382,8 @@ void main() {
         router.routeInformationProvider.value.uri.path,
         AppRoutes.newArrivals,
       );
-      expect(find.text('SECTION PREVIEW · PHASE 4'), findsOneWidget);
+      expect(find.text('JUST LANDED'), findsOneWidget);
+      expect(find.byType(ProductCard), findsWidgets);
 
       final Text active = tester.widget<Text>(
         _inSecondaryNav(find.text('New Arrivals')),
@@ -392,11 +394,12 @@ void main() {
       expect(active.style?.fontWeight, FontWeight.w700);
       expect(inactive.style?.fontWeight, FontWeight.w500);
 
-      await tester.ensureVisible(find.text('Back to ShopZone'));
+      await tester.ensureVisible(_inHeader(find.byTooltip('ShopZone home')));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Back to ShopZone'));
+      await tester.tap(_inHeader(find.byTooltip('ShopZone home')));
       await tester.pumpAndSettle();
       expect(router.routeInformationProvider.value.uri.path, AppRoutes.home);
+      expect(find.text('Shop by department'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   });
@@ -504,7 +507,7 @@ void main() {
         router.routeInformationProvider.value.uri.path,
         AppRoutes.categories,
       );
-      expect(find.text('SECTION PREVIEW · PHASE 3'), findsOneWidget);
+      expect(find.text('SHOP BY DEPARTMENT'), findsOneWidget);
       expect(find.text('All Categories'), findsWidgets);
       expect(tester.takeException(), isNull);
     });

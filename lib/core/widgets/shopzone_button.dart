@@ -34,6 +34,7 @@ class ShopZoneButton extends StatelessWidget {
     this.leadingIcon,
     this.trailingIcon,
     this.fullWidth = false,
+    this.dense = false,
   });
 
   /// Text shown inside the button.
@@ -57,6 +58,9 @@ class ShopZoneButton extends StatelessWidget {
   /// Whether the button stretches to the available width.
   final bool fullWidth;
 
+  /// Compact 40px-tall variant for product cards and dense toolbars.
+  final bool dense;
+
   @override
   Widget build(BuildContext context) {
     final _ButtonPalette palette = _paletteFor(variant, isLoading: isLoading);
@@ -76,12 +80,12 @@ class ShopZoneButton extends StatelessWidget {
       overlayColor: WidgetStatePropertyAll<Color?>(palette.overlay),
       elevation: const WidgetStatePropertyAll<double?>(0),
       shadowColor: const WidgetStatePropertyAll<Color?>(Colors.transparent),
-      minimumSize: const WidgetStatePropertyAll<Size?>(Size(64, 48)),
+      minimumSize: WidgetStatePropertyAll<Size?>(Size(56, dense ? 40 : 48)),
       padding: WidgetStatePropertyAll<EdgeInsetsGeometry?>(
         EdgeInsets.symmetric(
           horizontal: variant == ShopZoneButtonVariant.text
               ? AppSpacing.md
-              : AppSpacing.xxl,
+              : (dense ? AppSpacing.md : AppSpacing.xxl),
         ),
       ),
       shape: const WidgetStatePropertyAll<OutlinedBorder?>(
@@ -150,7 +154,7 @@ class ShopZoneButton extends StatelessWidget {
 
     return SizedBox(
       width: fullWidth ? double.infinity : null,
-      height: 48,
+      height: dense ? 40 : 48,
       child: button,
     );
   }

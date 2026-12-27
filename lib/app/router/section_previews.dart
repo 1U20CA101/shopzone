@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../features/navigation/domain/models/nav_department.dart';
 import 'app_routes.dart';
 
 /// Describes a section that is linked from the storefront chrome but is
@@ -48,70 +47,6 @@ class SectionPreviewSpec {
 /// Previews for routes that are linked from the header, drawer or footer but
 /// not implemented yet.
 const List<SectionPreviewSpec> kSectionPreviews = <SectionPreviewSpec>[
-  SectionPreviewSpec(
-    name: RouteNames.deals,
-    path: AppRoutes.deals,
-    title: 'Deals',
-    eyebrow: 'SECTION PREVIEW · PHASE 4',
-    phase: 'Phase 4',
-    icon: Icons.local_offer_outlined,
-    description:
-        "Today's deals, limited-time offers and clearance picks will be listed "
-        'here once the product catalog and listing pages arrive.',
-    highlights: <String>[
-      'Discounted products with savings badges',
-      'Filter deals by department and price',
-      'Sort by discount, price or popularity',
-    ],
-  ),
-  SectionPreviewSpec(
-    name: RouteNames.bestSellers,
-    path: AppRoutes.bestSellers,
-    title: 'Best Sellers',
-    eyebrow: 'SECTION PREVIEW · PHASE 4',
-    phase: 'Phase 4',
-    icon: Icons.trending_up_rounded,
-    description:
-        'The most-loved products across ShopZone will be ranked here, with '
-        'ratings, review counts and quick add-to-cart actions.',
-    highlights: <String>[
-      'Top-ranked products by department',
-      'Ratings and review counts at a glance',
-      'Quick add to cart from the grid',
-    ],
-  ),
-  SectionPreviewSpec(
-    name: RouteNames.newArrivals,
-    path: AppRoutes.newArrivals,
-    title: 'New Arrivals',
-    eyebrow: 'SECTION PREVIEW · PHASE 4',
-    phase: 'Phase 4',
-    icon: Icons.auto_awesome_outlined,
-    description:
-        'Fresh products land here first once the catalog is live, grouped so '
-        'you can see what just arrived across every department.',
-    highlights: <String>[
-      'Recently added products across departments',
-      'Department filters and sorting',
-      'Product cards with prices and ratings',
-    ],
-  ),
-  SectionPreviewSpec(
-    name: RouteNames.categories,
-    path: AppRoutes.categories,
-    title: 'All Categories',
-    eyebrow: 'SECTION PREVIEW · PHASE 3',
-    phase: 'Phase 3',
-    icon: Icons.grid_view_outlined,
-    description:
-        'The full department directory arrives with the home catalog in '
-        'Phase 3, complete with category tiles, featured brands and top picks.',
-    highlights: <String>[
-      'Ten departments in one directory',
-      'Featured products inside each department',
-      'Links into every category listing',
-    ],
-  ),
   SectionPreviewSpec(
     name: RouteNames.cart,
     path: AppRoutes.cart,
@@ -258,26 +193,3 @@ const List<SectionPreviewSpec> kSectionPreviews = <SectionPreviewSpec>[
     ],
   ),
 ];
-
-/// Builds the preview shown for `/category/<categoryId>`.
-SectionPreviewSpec departmentPreview(String categoryId) {
-  final NavDepartment? department = navDepartmentById(categoryId);
-  final String label = department?.label ?? 'Department';
-  return SectionPreviewSpec(
-    name: RouteNames.category,
-    path: AppRoutes.category(categoryId),
-    title: label,
-    eyebrow: 'DEPARTMENT PREVIEW · PHASE 4',
-    phase: 'Phase 4',
-    icon: department?.icon ?? Icons.category_outlined,
-    description:
-        'The $label listing arrives in Phase 4 with product grids, filters, '
-        'sorting and product details. Try the search bar above in the '
-        'meantime.',
-    highlights: <String>[
-      'Product cards with prices and ratings',
-      'Filters for price, brand and rating',
-      'Sorting and pagination',
-    ],
-  );
-}

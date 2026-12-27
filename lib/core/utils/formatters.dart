@@ -45,6 +45,26 @@ abstract final class AppFormatters {
     return '$percent%';
   }
 
+  static const List<String> _months = <String>[
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
+  ];
+
+  /// Formats [date] in a readable US style, e.g. `Apr 12, 2025`.
+  static String date(DateTime date) {
+    return '${_months[date.month - 1]} ${date.day}, ${date.year}';
+  }
+
   static String _trimZero(double value) {
     final String fixed = value.toStringAsFixed(1);
     return fixed.endsWith('.0') ? fixed.substring(0, fixed.length - 2) : fixed;

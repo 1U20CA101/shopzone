@@ -4,13 +4,13 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
-import '../providers/navigation_providers.dart';
+import '../../../cart/presentation/providers/cart_providers.dart';
 import 'header_action.dart';
 
 /// Header cart action with a live item-count badge.
 ///
-/// The count comes from [cartItemCountProvider] so Phase 5 only has to swap
-/// the provider's source, not touch the header.
+/// The count comes from the persisted cart through [cartItemCountProvider],
+/// so the badge updates the moment a product is added anywhere in the store.
 class CartAction extends ConsumerWidget {
   const CartAction({super.key, required this.onPressed, this.showLabel = true});
 

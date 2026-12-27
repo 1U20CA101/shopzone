@@ -1,84 +1,118 @@
-import 'package:go_router/go_router.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/router/app_routes.dart';
 import '../../../../app/theme/app_spacing.dart';
-import '../../../../core/animations/app_animations.dart';
 import '../../../../core/animations/fade_slide_in.dart';
 import '../../../../shared/widgets/content_container.dart';
 import '../../../navigation/presentation/widgets/storefront_layout.dart';
-import '../widgets/component_gallery.dart';
-import '../widgets/design_token_gallery.dart';
-import '../widgets/foundation_hero.dart';
-import '../widgets/phase_two_highlights.dart';
+import '../providers/home_providers.dart';
+import '../widgets/deal_spotlight.dart';
+import '../widgets/hero_carousel.dart';
+import '../widgets/home_category_section.dart';
+import '../widgets/home_perks.dart';
+import '../widgets/home_product_section.dart';
+import '../widgets/recently_viewed_section.dart';
+import '../../data/home_hero_slides.dart';
 
-/// Temporary storefront landing screen for the Phase 2 review.
+/// The ShopZone storefront home page.
 ///
-/// Renders inside the real storefront chrome (header, department drawer and
-/// footer) and previews what was added in Phase 2 alongside the design system
-/// and shared widget gallery. Phase 3 replaces this screen with the real
-/// ShopZone home page.
-class HomePage extends StatefulWidget {
+/// Composes the promotional hero carousel, service promises, department grid,
+/// deal spotlight, Today's Deals, Best Sellers, editorial promo cards, New
+/// Arrivals and the shopper's recently viewed products. Every section reads
+/// from the catalog repository through Riverpod providers, so the same layout
+/// serves mock data today and the REST backend later without changes.
+class HomePage extends ConsumerWidget {
   const HomePage({super.key});
 
   @override
-  State<HomePage> createState() => _HomePageState();
-}
+  Widget build(BuildContext context, WidgetRef ref) {
+    final bool promosEnabled = ref.watch(homePromoEnabledProvider);
 
-class _HomePageState extends State<HomePage> {
-  static const String _missingRoute = '/missing-page';
-  final GlobalKey _componentsKey = GlobalKey();
-
-  void _scrollToComponents() {
-    final BuildContext? target = _componentsKey.currentContext;
-    if (target == null) return;
-    final bool reduceMotion = MediaQuery.disableAnimationsOf(context);
-    Scrollable.ensureVisible(
-      target,
-      alignment: 0.04,
-      duration: reduceMotion ? Duration.zero : AppDurations.slow,
-      curve: AppCurves.standard,
-    );
-  }
-
-  void _openMissingRoute() {
-    context.go(_missingRoute);
-  }
-
-  void _openSearch() {
-    context.go(AppRoutes.search);
-  }
-
-  @override
-  Widget build(BuildContext context) {
     return StorefrontLayout(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          FadeSlideIn(
-            child: FoundationHero(
-              onOpenSearch: _openSearch,
-              onExplore: _scrollToComponents,
-              onPreviewNotFound: _openMissingRoute,
+          const SizedBox(height: AppSpacing.xl),
+          const FadeSlideIn(
+            child: ContentContainer(
+              child: HeroCarousel(slides: kHomeHeroSlides),
             ),
           ),
+          const SizedBox(height: AppSpacing.lg),
+          const FadeSlideIn(
+            delay: Duration(milliseconds: 60),
+            child: ContentContainer(child: HomePerkStrip()),
+          ),
+          const SizedBox(height: AppSpacing.xxxl),
           const FadeSlideIn(
             delay: Duration(milliseconds: 80),
-            child: ContentContainer(child: PhaseTwoHighlights()),
+            child: ContentContainer(child: HomeCategorySection()),
           ),
-          const SizedBox(height: AppSpacing.section),
+          const SizedBox(height: AppSpacing.xxxl),
+          const FadeSlideIn(
+            delay: Duration(milliseconds: 100),
+            child: ContentContainer(child: DealSpotlight()),
+          ),
+          const SizedBox(height: AppSpacing.xxxl),
           const FadeSlideIn(
             delay: Duration(milliseconds: 120),
-            child: ContentContainer(child: DesignTokenGallery()),
-          ),
-          const SizedBox(height: AppSpacing.section),
-          FadeSlideIn(
-            delay: const Duration(milliseconds: 160),
             child: ContentContainer(
-              child: ComponentGallery(key: _componentsKey),
+              child: HomeProductSection(
+                title: "Today's Deals",
+                subtitle: 'Limited-time prices on shopper favourites.',
+                query: kHomeDealsQuery,
+                actionLabel: 'See all deals',
+                actionRoute: AppRoutes.deals,
+                excludeFirst: true,
+                maxItems: 5,
+                skeletonCount: 5,
+              ),
             ),
           ),
           const SizedBox(height: AppSpacing.section),
+          const FadeSlideIn(
+            delay: Duration(milliseconds: 140),
+            child: ContentContainer(
+              child: HomeProductSection(
+                title: 'Best Sellers',
+                subtitle: 'What shoppers are buying and loving this week.',
+                query: kHomeBestSellersQuery,
+                actionLabel: 'See best sellers',
+                actionRoute: AppRoutes.bestSellers,
+                maxItems: 10,
+                skeletonCount: 5,
+              ),
+            ),
+          ),
+          if (promosEnabled) ...<Widget>[
+            const SizedBox(height: AppSpacing.section),
+            const FadeSlideIn(
+              delay: Duration(milliseconds: 150),
+              child: ContentContainer(child: HomePromoBand()),
+            ),
+          ],
+          const SizedBox(height: AppSpacing.section),
+          const FadeSlideIn(
+            delay: Duration(milliseconds: 160),
+            child: ContentContainer(
+              child: HomeProductSection(
+                title: 'New Arrivals',
+                subtitle: 'Fresh products that just landed on ShopZone.',
+                query: kHomeNewArrivalsQuery,
+                actionLabel: 'See new arrivals',
+                actionRoute: AppRoutes.newArrivals,
+                maxItems: 10,
+                skeletonCount: 5,
+              ),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.section),
+          const FadeSlideIn(
+            delay: Duration(milliseconds: 180),
+            child: ContentContainer(child: RecentlyViewedSection()),
+          ),
+          const SizedBox(height: AppSpacing.huge),
         ],
       ),
     );

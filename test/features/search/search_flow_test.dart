@@ -136,7 +136,7 @@ void main() {
     // An empty query with a department browses that department instead.
     await tester.tap(find.byKey(const Key('nav-search-department')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Books'));
+    await tester.tap(find.text('Books').last);
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Search'));
     await tester.pumpAndSettle();
@@ -145,7 +145,7 @@ void main() {
       routerOf(tester).routeInformationProvider.value.uri.path,
       '/category/books',
     );
-    expect(find.text('DEPARTMENT PREVIEW · PHASE 4'), findsOneWidget);
+    expect(find.textContaining('Shop Books at ShopZone'), findsOneWidget);
 
     // Let any SnackBar timer elapse so no timers remain at teardown.
     await tester.pump(const Duration(seconds: 3));
@@ -190,8 +190,9 @@ void main() {
     await pumpShopZone(tester, preferences, viewport: const Size(1280, 800));
     final router = routerOf(tester);
 
-    // Reach the search preview from the home hero.
-    await tester.tap(find.text('Search the catalog'));
+    // Open the search page directly (the header search bar always submits a
+    // query, so the empty search screen is reached by URL).
+    router.go(AppRoutes.search);
     await tester.pumpAndSettle();
     expect(router.routeInformationProvider.value.uri.path, AppRoutes.search);
     expect(find.text('Search ShopZone'), findsOneWidget);

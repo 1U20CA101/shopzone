@@ -7,6 +7,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shopzone/app/app.dart';
 import 'package:shopzone/app/router/app_router.dart';
 import 'package:shopzone/core/storage/storage_service.dart';
+import 'package:shopzone/features/catalog/presentation/widgets/product_image.dart';
+import 'package:shopzone/features/home/presentation/widgets/hero_carousel.dart';
 
 /// Creates a mocked [SharedPreferences] instance for tests.
 Future<SharedPreferences> createTestPreferences([
@@ -24,6 +26,13 @@ Widget buildTestApp(
   return ProviderScope(
     overrides: <Override>[
       sharedPreferencesProvider.overrideWithValue(preferences),
+      // Product photos are real network images in production; tests exercise
+      // the deterministic illustrated fallback instead so no HTTP requests
+      // leave the test binding.
+      networkImagesEnabledProvider.overrideWithValue(false),
+      // The hero carousel is tested with its autoplay timer disabled by
+      // default so periodic timers never outlive a test.
+      heroAutoplayEnabledProvider.overrideWithValue(false),
       ...overrides,
     ],
     child: const App(),

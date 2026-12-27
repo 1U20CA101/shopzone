@@ -1,0 +1,7 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "echo \"No install step: the Flutter web bundle is prebuilt in build/web\"",
+  "buildCommand": "echo \"Using prebuilt Flutter output from build/web\"",
+  "outputDirectory": "build/web"
+}

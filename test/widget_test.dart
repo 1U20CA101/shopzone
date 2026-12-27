@@ -3,6 +3,10 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shopzone/app/router/app_routes.dart';
+import 'package:shopzone/core/widgets/shopzone_button.dart';
+import 'package:shopzone/features/catalog/presentation/widgets/category_tile.dart';
+import 'package:shopzone/features/catalog/presentation/widgets/product_card.dart';
+import 'package:shopzone/features/navigation/presentation/widgets/cart_action.dart';
 
 import 'helpers/test_app.dart';
 
@@ -11,22 +15,26 @@ void main() {
     GoogleFonts.config.allowRuntimeFetching = false;
   });
 
-  testWidgets('renders the Phase 2 preview inside the storefront chrome', (
+  testWidgets('home renders the hero, departments and product sections', (
     WidgetTester tester,
   ) async {
     final SharedPreferences preferences = await createTestPreferences();
     await pumpShopZone(tester, preferences, viewport: const Size(1440, 900));
 
-    expect(find.text('PHASE 2 OF 8 · NAVIGATION SHELL'), findsOneWidget);
-    expect(
-      find.text('Everything you need.\nOne smarter place to shop.'),
-      findsOneWidget,
-    );
-    expect(find.text('Storefront shell, Phase 2'), findsOneWidget);
-    expect(find.text('Design tokens'), findsOneWidget);
-    expect(find.text('Shared components'), findsOneWidget);
+    // Hero carousel with a working primary promotion.
+    expect(find.text('Savings that land\nat your door.'), findsOneWidget);
+    expect(find.text('SHOPZONE DEAL DAYS'), findsOneWidget);
 
-    // The real storefront chrome wraps the preview.
+    // Departments and merchandising sections backed by the catalog.
+    expect(find.text('Shop by department'), findsOneWidget);
+    expect(find.byType(CategoryTile), findsNWidgets(10));
+    expect(find.text("Today's Deals"), findsOneWidget);
+    expect(find.text('Best Sellers'), findsWidgets);
+    expect(find.text('New Arrivals'), findsWidgets);
+    expect(find.byType(ProductCard), findsNWidgets(25));
+    expect(find.text('DEAL OF THE DAY'), findsOneWidget);
+
+    // The real storefront chrome wraps the page.
     expect(find.text('Deliver to'), findsOneWidget);
     expect(find.text('New York 10001'), findsOneWidget);
     expect(find.text('Account & Lists'), findsOneWidget);
@@ -34,13 +42,14 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('fits a mobile viewport and scrolls to the footer', (
+  testWidgets('home fits a mobile viewport and scrolls to the footer', (
     WidgetTester tester,
   ) async {
     final SharedPreferences preferences = await createTestPreferences();
     await pumpShopZone(tester, preferences, viewport: const Size(390, 844));
 
-    expect(find.text('PHASE 2 OF 8 · NAVIGATION SHELL'), findsOneWidget);
+    expect(find.text('Savings that land\nat your door.'), findsOneWidget);
+    expect(find.text('Shop by department'), findsOneWidget);
     expect(pageScrollOffset(tester), 0);
     expect(tester.takeException(), isNull);
 
@@ -57,27 +66,41 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('primary demo button gives SnackBar feedback', (
+  testWidgets('product cards add to cart and save to the wishlist', (
     WidgetTester tester,
   ) async {
     final SharedPreferences preferences = await createTestPreferences();
-    await pumpShopZone(tester, preferences, viewport: const Size(1280, 900));
+    await pumpShopZone(tester, preferences, viewport: const Size(1440, 900));
 
-    final Finder button = find.widgetWithText(ElevatedButton, 'Primary action');
-    await tester.ensureVisible(button);
+    final Finder saveButton = find.byTooltip('Save to wishlist').first;
+    await tester.ensureVisible(saveButton);
     await tester.pumpAndSettle();
-    await tester.tap(button);
+    await tester.tap(saveButton);
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 400));
 
+    expect(find.text('Saved to wishlist'), findsOneWidget);
+    expect(find.byTooltip('Remove from wishlist'), findsWidgets);
+
+    final Finder addButton = find
+        .widgetWithText(ShopZoneButton, 'Add to cart')
+        .first;
+    await tester.ensureVisible(addButton);
+    await tester.pumpAndSettle();
+    await tester.tap(addButton);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(find.text('Added to cart'), findsOneWidget);
     expect(
-      find.text('Primary button tapped — SnackBar feedback works.'),
+      find.descendant(of: find.byType(CartAction), matching: find.text('1')),
       findsOneWidget,
     );
 
     // Let the SnackBar timeout elapse so no timers remain at teardown.
     await tester.pump(const Duration(seconds: 3));
     await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('unknown routes show the branded 404 page and recover', (
@@ -85,11 +108,9 @@ void main() {
   ) async {
     final SharedPreferences preferences = await createTestPreferences();
     await pumpShopZone(tester, preferences, viewport: const Size(1280, 800));
+    final router = routerOf(tester);
 
-    final Finder previewButton = find.text('Preview 404 page');
-    await tester.ensureVisible(previewButton);
-    await tester.pumpAndSettle();
-    await tester.tap(previewButton);
+    router.go('/missing-page');
     await tester.pumpAndSettle();
 
     expect(find.text('ERROR 404'), findsOneWidget);
@@ -99,7 +120,7 @@ void main() {
     await tester.tap(find.text('Back to ShopZone'));
     await tester.pumpAndSettle();
 
-    expect(find.text('PHASE 2 OF 8 · NAVIGATION SHELL'), findsOneWidget);
+    expect(find.text('Shop by department'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -112,10 +133,7 @@ void main() {
     final router = routerOf(tester);
     expect(router.routeInformationProvider.value.uri.path, AppRoutes.home);
 
-    final Finder previewButton = find.text('Preview 404 page');
-    await tester.ensureVisible(previewButton);
-    await tester.pumpAndSettle();
-    await tester.tap(previewButton);
+    router.go('/missing-page');
     await tester.pumpAndSettle();
     expect(router.routeInformationProvider.value.uri.path, '/missing-page');
 
